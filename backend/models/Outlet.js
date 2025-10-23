@@ -1,0 +1,1 @@
+// Outlet model placeholder

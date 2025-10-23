@@ -1,0 +1,43 @@
+version: "3.8"
+services:
+  db:
+    image: postgres:15
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pos_user
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD}"
+      POSTGRES_DB: posdb
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    networks:
+      - posnet
+
+  backend:
+    build:
+      context: ./backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    env_file:
+      - ./backend/.env.prod
+    ports:
+      - "4000:4000"
+    networks:
+      - posnet
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "80:80"
+    networks:
+      - posnet
+
+networks:
+  posnet:
+
+volumes:
+  db-data:

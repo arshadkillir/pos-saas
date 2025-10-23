@@ -1,0 +1,7 @@
+[Unit]
+Description=POS Hybrid Sync Timer
+[Timer]
+OnCalendar=hourly
+Persistent=true
+[Install]
+WantedBy=timers.target

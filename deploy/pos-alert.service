@@ -1,0 +1,8 @@
+[Unit]
+Description=POS Hybrid Sync Service
+After=network.target
+[Service]
+ExecStart=/usr/bin/node /app/backend/scripts/syncLocalToCloud.js
+Restart=always
+[Install]
+WantedBy=multi-user.target

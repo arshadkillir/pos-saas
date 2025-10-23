@@ -1,0 +1,99 @@
+// backend/prisma/schema.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         String    @default("staff")
+  outletId     Int?
+  outlet       Outlet?   @relation(fields: [outletId], references: [id])
+  tenantId     String
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  orders       Order[]
+}
+
+model Outlet {
+  id        Int       @id @default(autoincrement())
+  name      String
+  address   String?
+  phone     String?
+  tenantId  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  users     User[]
+  orders    Order[]
+}
+
+model MenuItem {
+  id          Int      @id @default(autoincrement())
+  name        String
+  category    String
+  price       Float
+  taxRate     Float    @default(0)
+  available   Boolean  @default(true)
+  tenantId    String
+  outletId    Int?
+  outlet      Outlet?  @relation(fields: [outletId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id             Int          @id @default(autoincrement())
+  customerName   String?
+  customerPhone  String?
+  tableId        Int?
+  outletId       Int
+  outlet         Outlet       @relation(fields: [outletId], references: [id])
+  discountAmount Float        @default(0)
+  totalAmount    Float        @default(0)
+  status         String       @default("OPEN")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  items          OrderItem[]
+}
+
+model OrderItem {
+  id          Int       @id @default(autoincrement())
+  orderId     Int
+  order       Order     @relation(fields: [orderId], references: [id])
+  menuItemId  Int
+  menuItem    MenuItem  @relation(fields: [menuItemId], references: [id])
+  qty         Int
+  price       Float
+  createdAt   DateTime  @default(now())
+}
+
+model InventoryItem {
+  id          Int       @id @default(autoincrement())
+  name        String
+  sku         String?
+  qtyOnHand   Int       @default(0)
+  minLevel    Int       @default(10)
+  unit        String    @default("pcs")
+  outletId    Int?
+  outlet      Outlet?   @relation(fields: [outletId], references: [id])
+  tenantId    String
+  updatedAt   DateTime  @updatedAt
+}
+
+model SyncQueue {
+  id          Int       @id @default(autoincrement())
+  type        String
+  payload     Json
+  status      String    @default("pending")
+  createdAt   DateTime  @default(now())
+}
